@@ -1,16 +1,17 @@
 import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { cors } from "hono/cors";
+import type { CaptchaVerifier } from "./captcha.ts";
 import { toCsv } from "./csv.ts";
 import { type Invite, type InviteStore, isWellFormedCode, rsvpBodySchema, toAnswer, toPublicInvite } from "./invites.ts";
 
-type AppConfig = { store: InviteStore; allowedOrigin: string; adminPassword: string };
+type AppConfig = { store: InviteStore; allowedOrigin: string; adminPassword: string; verifyCaptcha: CaptchaVerifier };
 
 const CSV_COLUMNS = ["name", "phone", "maxGuests", "attending", "guestCount", "message", "respondedAt", "code"] as const;
 
 const invitesToCsv = (invites: Invite[]): string => toCsv([[...CSV_COLUMNS], ...invites.map((i) => CSV_COLUMNS.map((col) => i[col]))]);
 
-export const createApp = ({ store, allowedOrigin, adminPassword }: AppConfig) => {
+export const createApp = ({ store, allowedOrigin, adminPassword, verifyCaptcha }: AppConfig) => {
   const app = new Hono();
 
   app.get("/health", (c) => c.json({ ok: true }));
@@ -30,6 +31,7 @@ export const createApp = ({ store, allowedOrigin, adminPassword }: AppConfig) =>
 
     const parsed = rsvpBodySchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "invalid_body" }, 400);
+    if (!(await verifyCaptcha(parsed.data.turnstileToken))) return c.json({ error: "captcha_failed" }, 403);
 
     const answer = toAnswer(invite, parsed.data);
     if (typeof answer === "string") return c.json({ error: "invalid_body", detail: answer }, 400);

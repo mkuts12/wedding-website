@@ -1,12 +1,18 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
+import { createCaptchaVerifier } from "./captcha.ts";
 import { createPrisma, createPrismaStore } from "./db.ts";
 import { requireEnv } from "./env.ts";
+
+// Without a secret every RSVP passes the bot check, so production must not start without one.
+const turnstileSecret =
+  process.env.NODE_ENV === "production" ? requireEnv("TURNSTILE_SECRET_KEY") : process.env.TURNSTILE_SECRET_KEY;
 
 const app = createApp({
   store: createPrismaStore(createPrisma(requireEnv("DATABASE_URL"))),
   allowedOrigin: requireEnv("ALLOWED_ORIGIN"),
   adminPassword: requireEnv("ADMIN_PASSWORD"),
+  verifyCaptcha: createCaptchaVerifier(turnstileSecret),
 });
 
 const port = Number(process.env.PORT ?? 3001);

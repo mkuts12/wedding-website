@@ -9,7 +9,7 @@ export type Invite = {
   respondedAt: string | null;
 };
 
-export type RsvpAnswer = { attending: boolean; guestCount: number; message?: string };
+export type RsvpAnswer = { attending: boolean; guestCount: number; message?: string; turnstileToken?: string };
 
 export class NotFoundError extends Error {}
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.ts";
+import { createCaptchaVerifier } from "./captcha.ts";
 import { generateCode, type Invite, type InviteStore, isWellFormedCode } from "./invites.ts";
 
 const makeInvite = (overrides: Partial<Invite> = {}): Invite => ({
@@ -26,7 +27,12 @@ const memoryStore = (invites: Invite[]): InviteStore => ({
 
 const setup = (invite = makeInvite()) => ({
   invite,
-  app: createApp({ store: memoryStore([invite]), allowedOrigin: "https://example.github.io", adminPassword: "pw" }),
+  app: createApp({
+    store: memoryStore([invite]),
+    allowedOrigin: "https://example.github.io",
+    adminPassword: "pw",
+    verifyCaptcha: async (token) => token !== "bot",
+  }),
 });
 
 const putRsvp = (app: ReturnType<typeof createApp>, code: string, body: unknown) =>
@@ -88,6 +94,23 @@ describe("PUT /invites/:code/rsvp", () => {
   it("rejects a malformed body", async () => {
     const { app, invite } = setup();
     expect((await putRsvp(app, invite.code, { attending: "yes" })).status).toBe(400);
+  });
+
+  it("rejects a failed captcha without saving", async () => {
+    const { app, invite } = setup();
+    const res = await putRsvp(app, invite.code, { attending: true, guestCount: 1, turnstileToken: "bot" });
+    expect(res.status).toBe(403);
+    expect(invite.respondedAt).toBeNull();
+  });
+});
+
+describe("createCaptchaVerifier", () => {
+  it("passes everything without a secret", async () => {
+    expect(await createCaptchaVerifier(undefined)(undefined)).toBe(true);
+  });
+
+  it("fails a missing token when a secret is set", async () => {
+    expect(await createCaptchaVerifier("secret")(undefined)).toBe(false);
   });
 });
 

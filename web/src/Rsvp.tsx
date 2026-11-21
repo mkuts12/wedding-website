@@ -1,5 +1,6 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { type Invite, submitRsvp } from "./api.ts";
+import { type CaptchaHandle, CaptchaWidget } from "./CaptchaWidget.tsx";
 import { wedding } from "./content.ts";
 
 const seatsLabel = (count: number) => (count === 1 ? "מקום אחד" : `${count} מקומות`);
@@ -13,15 +14,27 @@ export const RsvpForm = ({ code, invite, onSaved }: FormProps) => {
   const [message, setMessage] = useState(invite.message ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<CaptchaHandle>(null);
+
+  const handleFailure = () => {
+    setFailed(true);
+    captchaRef.current?.reset();
+  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (attending === null) return;
+    if (attending === null || captchaToken === null) return;
     setSubmitting(true);
     setFailed(false);
-    submitRsvp(code, { attending, guestCount: attending ? guestCount : 0, message: message.trim() || undefined })
+    submitRsvp(code, {
+      attending,
+      guestCount: attending ? guestCount : 0,
+      message: message.trim() || undefined,
+      turnstileToken: captchaToken || undefined,
+    })
       .then(onSaved)
-      .catch(() => setFailed(true))
+      .catch(handleFailure)
       .finally(() => setSubmitting(false));
   };
 
@@ -71,11 +84,13 @@ export const RsvpForm = ({ code, invite, onSaved }: FormProps) => {
         />
       </label>
 
+      <CaptchaWidget ref={captchaRef} onVerify={setCaptchaToken} />
+
       {failed && <p className="text-center text-red-700">השליחה נכשלה. נסו שוב.</p>}
 
       <button
         type="submit"
-        disabled={attending === null || submitting}
+        disabled={attending === null || captchaToken === null || submitting}
         className="w-full rounded-lg bg-accent p-3 font-semibold text-white transition disabled:opacity-40"
       >
         {submitting ? "שולחים…" : "שליחה"}

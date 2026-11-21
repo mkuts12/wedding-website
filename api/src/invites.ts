@@ -34,6 +34,7 @@ export const rsvpBodySchema = z.object({
   attending: z.boolean(),
   guestCount: z.number().int().min(0),
   message: z.string().trim().max(1000).optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export type RsvpBody = z.infer<typeof rsvpBodySchema>;
