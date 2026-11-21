@@ -19,9 +19,10 @@ sudo -u postgres createdb --owner=wedding_app wedding
 
 ```bash
 cd /home/deploy
-git clone git@github.com:mkuts12/wedding-website.git
+git clone https://github.com/mkuts12/wedding-website.git
 cd wedding-website/api
 cp .env.example .env && chmod 600 .env   # set prod values, see below
+cp event.example.json event.json         # real venue/times; never committed
 npm ci && npm run migrate
 pm2 start pm2.config.cjs && pm2 save
 curl --fail http://127.0.0.1:3001/health
@@ -35,7 +36,11 @@ PORT=3001
 ALLOWED_ORIGIN=https://mkuts12.github.io
 SITE_URL=https://mkuts12.github.io/wedding-website/
 ADMIN_PASSWORD=<generated>
+EVENT_DETAILS_PATH=event.json
+TURNSTILE_SECRET_KEY=<same as ILM's .env.local>
 ```
+
+Turnstile reuses ILM's widget; its hostname list in Cloudflare must include `mkuts12.github.io`.
 
 ## 4. nginx and TLS
 
@@ -49,8 +54,18 @@ curl --fail https://rsvp-api.ilanlevmethod.org/health
 
 ## 5. Backups
 
-`/usr/local/sbin/ilm-db-backup` dumps only the ILM database. Extend it to also
-`pg_dump` the `wedding` database with the same `age` recipient and bucket.
+A separate daily job, same bucket and `age` recipient as ILM's (prefix `wedding-`):
+
+```bash
+sudo install -m 755 deploy/wedding-db-backup.sh /usr/local/sbin/wedding-db-backup
+sudo cp deploy/wedding-db-backup.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now wedding-db-backup.timer
+sudo systemctl start wedding-db-backup.service && sudo journalctl -u wedding-db-backup.service --since today
+```
+
+Restore works as in ILM's `docs/108-production-operations.md` (no extensions needed).
+
+To change the venue or times: edit `api/event.json`, then `pm2 restart wedding-api`.
 
 ## Deploy an API change
 

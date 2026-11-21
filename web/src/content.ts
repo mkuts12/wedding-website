@@ -1,10 +1,6 @@
-// TODO: fill in the real details.
+// Public on the page and in the repo. Venue and times come from the API, only for valid invite links.
 export const wedding = {
-  couple: "מיכאל & ___",
-  dateLabel: "יום ___, __.__.2027",
-  timeLabel: "קבלת פנים 19:00 · חופה 20:00",
-  venue: "שם האולם",
-  address: "כתובת האולם",
-  wazeUrl: "https://waze.com/ul?q=",
+  couple: "מיכאל & ניצן",
+  dateLabel: "יום שישי, 26.03.2027",
   rsvpBy: "__.__",
 };

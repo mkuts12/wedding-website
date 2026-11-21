@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted wedding PostgreSQL backup
+
+[Timer]
+OnCalendar=*-*-* 02:45:00 UTC
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

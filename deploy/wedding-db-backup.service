@@ -1,0 +1,16 @@
+[Unit]
+Description=Encrypted wedding PostgreSQL backup
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+Environment=LC_ALL=C.UTF-8
+ExecStart=/usr/local/sbin/wedding-db-backup
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/deploy/.aws /home/deploy/.config/ilm

@@ -3,6 +3,7 @@ import { createApp } from "./app.ts";
 import { createCaptchaVerifier } from "./captcha.ts";
 import { createPrisma, createPrismaStore } from "./db.ts";
 import { requireEnv } from "./env.ts";
+import { loadEventDetails } from "./event.ts";
 
 // Without a secret every RSVP passes the bot check, so production must not start without one.
 const turnstileSecret =
@@ -13,6 +14,7 @@ const app = createApp({
   allowedOrigin: requireEnv("ALLOWED_ORIGIN"),
   adminPassword: requireEnv("ADMIN_PASSWORD"),
   verifyCaptcha: createCaptchaVerifier(turnstileSecret),
+  event: loadEventDetails(process.env.EVENT_DETAILS_PATH ?? "event.json"),
 });
 
 const port = Number(process.env.PORT ?? 3001);

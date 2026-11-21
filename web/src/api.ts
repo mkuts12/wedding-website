@@ -1,6 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
+export type EventDetails = { timeLabel: string; venue: string; address: string; wazeUrl: string };
+
 export type Invite = {
+  event: EventDetails;
   name: string;
   maxGuests: number;
   attending: boolean | null;

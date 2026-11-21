@@ -32,8 +32,11 @@ const setup = (invite = makeInvite()) => ({
     allowedOrigin: "https://example.github.io",
     adminPassword: "pw",
     verifyCaptcha: async (token) => token !== "bot",
+    event,
   }),
 });
+
+const event = { timeLabel: "חופה 13:00", venue: "האולם", address: "רחוב 1", wazeUrl: "https://waze.com/ul?q=x" };
 
 const putRsvp = (app: ReturnType<typeof createApp>, code: string, body: unknown) =>
   app.request(`/invites/${code}/rsvp`, {
@@ -55,14 +58,16 @@ describe("GET /invites/:code", () => {
     const res = await app.request(`/invites/${invite.code}`);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ name: "משפחת כהן", maxGuests: 3, attending: null });
+    expect(body).toMatchObject({ name: "משפחת כהן", maxGuests: 3, attending: null, event });
     expect(body).not.toHaveProperty("phone");
     expect(body).not.toHaveProperty("code");
   });
 
-  it("returns 404 for an unknown code", async () => {
+  it("returns 404 without event details for an unknown code", async () => {
     const { app } = setup();
-    expect((await app.request(`/invites/${generateCode()}`)).status).toBe(404);
+    const res = await app.request(`/invites/${generateCode()}`);
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain(event.venue);
   });
 
   it("sends CORS headers for the allowed origin", async () => {

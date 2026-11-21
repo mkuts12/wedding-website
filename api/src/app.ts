@@ -3,16 +3,25 @@ import { basicAuth } from "hono/basic-auth";
 import { cors } from "hono/cors";
 import type { CaptchaVerifier } from "./captcha.ts";
 import { toCsv } from "./csv.ts";
+import type { EventDetails } from "./event.ts";
 import { type Invite, type InviteStore, isWellFormedCode, rsvpBodySchema, toAnswer, toPublicInvite } from "./invites.ts";
 
-type AppConfig = { store: InviteStore; allowedOrigin: string; adminPassword: string; verifyCaptcha: CaptchaVerifier };
+type AppConfig = {
+  store: InviteStore;
+  allowedOrigin: string;
+  adminPassword: string;
+  verifyCaptcha: CaptchaVerifier;
+  event: EventDetails;
+};
 
 const CSV_COLUMNS = ["name", "phone", "maxGuests", "attending", "guestCount", "message", "respondedAt", "code"] as const;
 
 const invitesToCsv = (invites: Invite[]): string => toCsv([[...CSV_COLUMNS], ...invites.map((i) => CSV_COLUMNS.map((col) => i[col]))]);
 
-export const createApp = ({ store, allowedOrigin, adminPassword, verifyCaptcha }: AppConfig) => {
+export const createApp = ({ store, allowedOrigin, adminPassword, verifyCaptcha, event }: AppConfig) => {
   const app = new Hono();
+
+  const inviteResponse = (invite: Invite) => ({ ...toPublicInvite(invite), event });
 
   app.get("/health", (c) => c.json({ ok: true }));
 
@@ -21,7 +30,7 @@ export const createApp = ({ store, allowedOrigin, adminPassword, verifyCaptcha }
   app.get("/invites/:code", async (c) => {
     const code = c.req.param("code");
     const invite = isWellFormedCode(code) ? await store.findByCode(code) : null;
-    return invite ? c.json(toPublicInvite(invite)) : c.json({ error: "not_found" }, 404);
+    return invite ? c.json(inviteResponse(invite)) : c.json({ error: "not_found" }, 404);
   });
 
   app.put("/invites/:code/rsvp", async (c) => {
@@ -36,7 +45,7 @@ export const createApp = ({ store, allowedOrigin, adminPassword, verifyCaptcha }
     const answer = toAnswer(invite, parsed.data);
     if (typeof answer === "string") return c.json({ error: "invalid_body", detail: answer }, 400);
 
-    return c.json(toPublicInvite(await store.saveAnswer(code, answer)));
+    return c.json(inviteResponse(await store.saveAnswer(code, answer)));
   });
 
   app.use("/admin/*", basicAuth({ username: "admin", password: adminPassword }));

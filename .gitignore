@@ -6,3 +6,4 @@ api/src/generated/
 # guest lists hold personal data — never commit
 *.csv
 .DS_Store
+api/event.json
