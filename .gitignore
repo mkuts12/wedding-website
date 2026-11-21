@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.local
+api/src/generated/
+# guest lists hold personal data — never commit
+*.csv
+.DS_Store

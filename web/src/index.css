@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Frank Ruhl Libre", serif;
+  --font-sans: "Assistant", system-ui, sans-serif;
+  --color-paper: oklch(0.975 0.012 85);
+  --color-ink: oklch(0.3 0.02 60);
+  --color-muted: oklch(0.52 0.02 60);
+  --color-accent: oklch(0.48 0.07 140);
+  --color-accent-soft: oklch(0.92 0.03 140);
+  --color-line: oklch(0.88 0.015 80);
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
