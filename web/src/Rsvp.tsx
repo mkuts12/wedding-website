@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { type Invite, submitRsvp } from "./api.ts";
 import { type CaptchaHandle, CaptchaWidget } from "./CaptchaWidget.tsx";
 import { wedding } from "./content.ts";
@@ -58,11 +58,7 @@ export const RsvpForm = ({ code, invite, onSaved }: FormProps) => {
       {attending && invite.maxGuests > 1 && (
         <label className="block">
           <span className="mb-1 block font-semibold">כמה תהיו?</span>
-          <select
-            className="w-full rounded-lg border border-line bg-white p-3"
-            value={guestCount}
-            onChange={(e) => setGuestCount(Number(e.target.value))}
-          >
+          <select className="field" value={guestCount} onChange={(e) => setGuestCount(Number(e.target.value))}>
             {Array.from({ length: invite.maxGuests }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {guestsLabel(n)}
@@ -75,7 +71,7 @@ export const RsvpForm = ({ code, invite, onSaved }: FormProps) => {
       <label className="block">
         <span className="mb-1 block font-semibold">רוצים להוסיף משהו?</span>
         <textarea
-          className="w-full rounded-lg border border-line bg-white p-3"
+          className="field"
           rows={3}
           maxLength={1000}
           placeholder="העדפות תזונה, ברכה, כל דבר"
@@ -88,34 +84,26 @@ export const RsvpForm = ({ code, invite, onSaved }: FormProps) => {
 
       {failed && <p className="text-center text-red-700">השליחה נכשלה. נסו שוב.</p>}
 
-      <button
-        type="submit"
-        disabled={attending === null || captchaToken === null || submitting}
-        className="w-full rounded-lg bg-accent p-3 font-semibold text-white transition disabled:opacity-40"
-      >
+      <button type="submit" disabled={attending === null || captchaToken === null || submitting} className="btn">
         {submitting ? "שולחים…" : "שליחה"}
       </button>
     </form>
   );
 };
 
-type ChoiceProps = { selected: boolean; onClick: () => void; children: React.ReactNode };
+type ChoiceProps = { selected: boolean; onClick: () => void; children: ReactNode };
 
 const ChoiceButton = ({ selected, onClick, children }: ChoiceProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-pressed={selected}
-    className={`rounded-lg border p-4 font-semibold transition ${
-      selected ? "border-accent bg-accent-soft text-accent" : "border-line bg-white hover:border-accent"
-    }`}
-  >
+  <button type="button" onClick={onClick} aria-pressed={selected} className="choice">
     {children}
   </button>
 );
 
-export const RsvpSummary = ({ invite, onEdit }: { invite: Invite; onEdit: () => void }) => (
+type SummaryProps = { invite: Invite; onEdit: () => void; accent: ReactNode };
+
+export const RsvpSummary = ({ invite, onEdit, accent }: SummaryProps) => (
   <div className="space-y-4 text-center">
+    {accent}
     {invite.attending ? (
       <p className="text-lg">
         תודה {invite.name}! שמרנו לכם {seatsLabel(invite.guestCount ?? 0)}.
@@ -125,7 +113,7 @@ export const RsvpSummary = ({ invite, onEdit }: { invite: Invite; onEdit: () => 
     ) : (
       <p className="text-lg">תודה שעדכנתם, {invite.name}. נתגעגע!</p>
     )}
-    <button className="text-accent underline underline-offset-4" onClick={onEdit}>
+    <button className="link" onClick={onEdit}>
       שינוי תשובה
     </button>
   </div>

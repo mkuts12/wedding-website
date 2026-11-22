@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { type EventDetails, fetchInvite, type Invite, NotFoundError } from "./api.ts";
 import { wedding } from "./content.ts";
+import { DECOR } from "./decor/index.ts";
+import type { Decor } from "./decor/types.ts";
 import { RsvpForm, RsvpSummary } from "./Rsvp.tsx";
+import { showThemePicker, useTheme } from "./theme.ts";
+import { ThemePicker } from "./ThemePicker.tsx";
 
 const inviteCode = new URLSearchParams(window.location.search).get("code");
 
@@ -13,7 +17,9 @@ type LoadState =
   | { status: "ready"; invite: Invite; editing: boolean };
 
 export const App = () => {
+  const [theme, setTheme] = useTheme();
   const [state, setState] = useState<LoadState>(inviteCode ? { status: "loading" } : { status: "no_code" });
+  const decor = DECOR[theme];
 
   const load = () => {
     if (!inviteCode) return;
@@ -26,22 +32,29 @@ export const App = () => {
   useEffect(load, []);
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-12 sm:py-20">
-      <Hero />
-      {state.status === "ready" && <Details event={state.invite.event} />}
-      <section className="mt-12 rounded-2xl border border-line bg-white/70 p-6 shadow-sm sm:p-8">
-        <h2 className="mb-6 text-center font-display text-3xl">אישור הגעה</h2>
-        <RsvpBody state={state} setState={setState} onRetry={load} />
-      </section>
-    </main>
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
+      {decor.Backdrop && <decor.Backdrop />}
+      <main className={`relative mx-auto w-full max-w-xl flex-1 px-4 pt-12 sm:pt-20 ${showThemePicker ? "pb-28" : "pb-12"}`}>
+        <Hero decor={decor} />
+        {state.status === "ready" && <Details event={state.invite.event} />}
+        <section className="card mt-12 p-6 sm:p-8">
+          <h2 className="mb-6 text-center font-display text-3xl">אישור הגעה</h2>
+          <RsvpBody state={state} setState={setState} onRetry={load} decor={decor} />
+        </section>
+      </main>
+      {decor.Footer && <decor.Footer />}
+      {showThemePicker && <ThemePicker theme={theme} onChange={setTheme} />}
+    </div>
   );
 };
 
-const Hero = () => (
-  <header className="text-center">
-    <p className="text-sm tracking-widest text-muted">מתחתנים!</p>
-    <h1 className="mt-3 font-display text-5xl leading-tight sm:text-6xl">{wedding.couple}</h1>
-    <p className="mt-4 text-lg">{wedding.dateLabel}</p>
+const Hero = ({ decor }: { decor: Decor }) => (
+  <header className="relative text-center">
+    {decor.HeroTop && <decor.HeroTop />}
+    <p className="hero-kicker text-sm tracking-widest text-muted">מתחתנים!</p>
+    <h1 className="hero-title mt-3 font-display text-5xl leading-tight sm:text-6xl">{wedding.couple}</h1>
+    {decor.HeroBelowTitle && <decor.HeroBelowTitle />}
+    <p className="hero-date mt-4 text-lg">{wedding.dateLabel}</p>
   </header>
 );
 
@@ -51,7 +64,7 @@ const Details = ({ event }: { event: EventDetails }) => (
     <DetailCard title="איפה">
       <span className="block">{event.venue}</span>
       <span className="block text-muted">{event.address}</span>
-      <a className="mt-2 inline-block text-accent underline underline-offset-4" href={event.wazeUrl} target="_blank" rel="noreferrer">
+      <a className="link mt-2 inline-block" href={event.wazeUrl} target="_blank" rel="noreferrer">
         ניווט ב-Waze
       </a>
     </DetailCard>
@@ -59,7 +72,7 @@ const Details = ({ event }: { event: EventDetails }) => (
 );
 
 const DetailCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-line p-5">
+  <div className="card p-5">
     <h3 className="mb-2 font-display text-xl">{title}</h3>
     <div>{children}</div>
   </div>
@@ -67,9 +80,9 @@ const DetailCard = ({ title, children }: { title: string; children: React.ReactN
 
 const Notice = ({ children }: { children: React.ReactNode }) => <p className="text-center text-muted">{children}</p>;
 
-type BodyProps = { state: LoadState; setState: (state: LoadState) => void; onRetry: () => void };
+type BodyProps = { state: LoadState; setState: (state: LoadState) => void; onRetry: () => void; decor: Decor };
 
-const RsvpBody = ({ state, setState, onRetry }: BodyProps) => {
+const RsvpBody = ({ state, setState, onRetry, decor }: BodyProps) => {
   const showSaved = (invite: Invite) => setState({ status: "ready", invite, editing: false });
 
   switch (state.status) {
@@ -83,7 +96,7 @@ const RsvpBody = ({ state, setState, onRetry }: BodyProps) => {
       return (
         <div className="text-center">
           <Notice>משהו השתבש. נסו שוב בעוד רגע.</Notice>
-          <button className="mt-4 text-accent underline underline-offset-4" onClick={onRetry}>
+          <button className="link mt-4" onClick={onRetry}>
             נסו שוב
           </button>
         </div>
@@ -92,7 +105,11 @@ const RsvpBody = ({ state, setState, onRetry }: BodyProps) => {
       return state.editing ? (
         <RsvpForm code={inviteCode!} invite={state.invite} onSaved={showSaved} />
       ) : (
-        <RsvpSummary invite={state.invite} onEdit={() => setState({ ...state, editing: true })} />
+        <RsvpSummary
+          invite={state.invite}
+          onEdit={() => setState({ ...state, editing: true })}
+          accent={state.invite.attending && decor.Celebrate ? <decor.Celebrate /> : null}
+        />
       );
   }
 };
