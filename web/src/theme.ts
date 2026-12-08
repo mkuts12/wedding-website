@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
 export const THEMES = {
-  nature: { label: "טבע", fonts: "family=Assistant:wght@400;600&family=Frank+Ruhl+Libre:wght@500;700" },
-  paper: { label: "עט ונייר", fonts: "family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@400;600" },
-  arcade: { label: "משחק", fonts: "family=Rubik:wght@400;500;700;900" },
+  arcade: { label: "מריו", fonts: "family=Rubik:wght@400;500;700;900" },
+  maple: { label: "מייפל", fonts: "family=Fredoka:wght@500;700" },
+  dnd: { label: "מבוכים", fonts: "family=Frank+Ruhl+Libre:wght@400;700;900" },
 } as const;
 
 export type ThemeId = keyof typeof THEMES;
 
-const DEFAULT_THEME: ThemeId = "nature";
+const DEFAULT_THEME: ThemeId = "arcade";
 
 const params = new URLSearchParams(window.location.search);
 const isThemeId = (value: string | null): value is ThemeId => value !== null && value in THEMES;
