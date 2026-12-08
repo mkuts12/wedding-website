@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { couple, type Person } from "../content.ts";
 import type { Decor } from "./types.ts";
 
 // Deterministic pseudo-random in [0, 1), so decorations stay put between renders.
@@ -9,16 +10,60 @@ const rand = (i: number) => {
 
 const OUTLINE = "#5a3518";
 
-const Mushroom = ({ size, className, style }: { size: number; className?: string; style?: CSSProperties }) => (
-  <svg viewBox="0 0 40 44" width={size} height={size * 1.1} className={className} style={style} aria-hidden>
-    <ellipse cx="20" cy="42" rx="12" ry="2" fill="rgb(0 0 0 / 0.15)" />
-    <path d="M9 24 Q8 40 20 40 Q32 40 31 24 Z" fill="#f8e2b8" stroke={OUTLINE} strokeWidth="1.5" />
-    <ellipse cx="16" cy="31" rx="1.6" ry="2.6" fill="#2a1a10" />
-    <ellipse cx="24" cy="31" rx="1.6" ry="2.6" fill="#2a1a10" />
-    <circle cx="12.5" cy="34.5" r="1.8" fill="#f5a3a3" opacity="0.8" />
-    <circle cx="27.5" cy="34.5" r="1.8" fill="#f5a3a3" opacity="0.8" />
-    <path d="M3 25 Q3 5 20 5 Q37 5 37 25 Q20 29 3 25 Z" fill="#f68b1f" stroke={OUTLINE} strokeWidth="1.5" />
-    <ellipse cx="13" cy="12" rx="5" ry="2.8" fill="#ffc070" transform="rotate(-20 13 12)" />
+type Circle = [number, number, number];
+
+const CURLS_BACK: Circle[] = [[20, 12, 9], [40, 12, 9], [30, 9, 10], [12, 22, 9], [48, 22, 9], [9, 34, 8], [51, 34, 8], [11, 45, 7], [49, 45, 7]];
+const CURLS_FRONT: Circle[] = [[16, 18, 6], [23, 14, 6.5], [30, 13, 6.5], [37, 14, 6.5], [44, 18, 6]];
+
+const Curls = ({ circles, color }: { circles: Circle[]; color: string }) => (
+  <g fill={color} stroke={OUTLINE} strokeWidth="1.5">
+    {circles.map(([cx, cy, r]) => (
+      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+    ))}
+  </g>
+);
+
+// Chibi character: big head, big shiny eyes, small body in a dress.
+const Chibi = ({ person: p, className, style }: { person: Person; className?: string; style?: CSSProperties }) => (
+  <svg viewBox="0 0 60 84" width="76" className={className} style={style} aria-hidden>
+    {p.hair === "curly" && <Curls circles={CURLS_BACK} color={p.hairColor} />}
+    <ellipse cx="30" cy="82" rx="16" ry="2" fill="rgb(0 0 0 / 0.15)" />
+    <ellipse cx="24.5" cy="80" rx="4.5" ry="2.5" fill="#6b4a2b" />
+    <ellipse cx="35.5" cy="80" rx="4.5" ry="2.5" fill="#6b4a2b" />
+    <ellipse cx="15" cy="60" rx="3" ry="6.5" fill={p.skin} stroke={OUTLINE} strokeWidth="1.5" transform="rotate(20 15 60)" />
+    <ellipse cx="45" cy="60" rx="3" ry="6.5" fill={p.skin} stroke={OUTLINE} strokeWidth="1.5" transform="rotate(-20 45 60)" />
+    <path d="M22 49 L38 49 L46 79 Q30 82 14 79 Z" fill="#fff" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M19.4 60 H40.6 L41.5 63.5 H18.5 Z" fill={p.accent} />
+    <ellipse cx="30" cy="30" rx="21" ry="20" fill={p.skin} stroke={OUTLINE} strokeWidth="1.5" />
+    {p.beard && (
+      <path d="M10.5 31 Q11 52 30 53 Q49 52 49.5 31 Q47 44 38 45 Q30 42 22 45 Q13 44 10.5 31 Z" fill={p.hairColor} stroke={OUTLINE} strokeWidth="1.5" />
+    )}
+    <ellipse cx="18" cy="39" rx="2.6" ry="1.4" fill="#f5a3a3" opacity="0.7" />
+    <ellipse cx="42" cy="39" rx="2.6" ry="1.4" fill="#f5a3a3" opacity="0.7" />
+    {[23, 37].map((x) => (
+      <g key={x}>
+        <ellipse cx={x} cy="33" rx="2.6" ry="3.8" fill="#2a1a10" />
+        <circle cx={x + 0.8} cy="31.6" r="1" fill="#fff" />
+      </g>
+    ))}
+    <path d="M27.5 39.5 Q30 42 32.5 39.5" stroke={OUTLINE} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+    {p.glasses && (
+      <g fill="rgb(255 255 255 / 0.25)" stroke="#2a1a10" strokeWidth="1.3">
+        <rect x="17.5" y="28.5" width="11" height="9" rx="3" />
+        <rect x="31.5" y="28.5" width="11" height="9" rx="3" />
+        <path d="M28.5 32 h3" />
+      </g>
+    )}
+    {p.hair === "short" ? (
+      <path
+        d="M9.5 30 Q8 8 30 8 Q52 8 50.5 30 Q49 22 44 19 Q36 24 26 19 Q20 23 16 21 Q11 24 9.5 30 Z"
+        fill={p.hairColor}
+        stroke={OUTLINE}
+        strokeWidth="1.5"
+      />
+    ) : (
+      <Curls circles={CURLS_FRONT} color={p.hairColor} />
+    )}
   </svg>
 );
 
@@ -102,9 +147,9 @@ const Heart = () => (
 
 const HeroBelowTitle = () => (
   <div className="mt-4 flex items-end justify-center gap-2">
-    <Mushroom size={52} className="hop" />
+    <Chibi person={couple[0]} className="hop" />
     <Heart />
-    <Mushroom size={52} className="hop" style={{ animationDelay: "-0.55s" }} />
+    <Chibi person={couple[1]} className="hop" style={{ animationDelay: "-0.55s" }} />
   </div>
 );
 
@@ -124,7 +169,6 @@ const Tree = ({ className }: { className: string }) => (
 const Footer = () => (
   <footer className="relative mt-20" aria-hidden>
     <Tree className="absolute bottom-full right-6 -mb-1" />
-    <Mushroom size={40} className="walk absolute bottom-full left-0 -mb-1" />
     <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-5 w-full">
       <path d="M0 10 V4 Q5 0 10 4 T20 4 T30 4 T40 4 T50 4 T60 4 T70 4 T80 4 T90 4 T100 4 V10 Z" fill="#5cc23a" />
     </svg>

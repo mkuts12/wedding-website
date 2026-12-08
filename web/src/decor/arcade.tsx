@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { couple, type Person } from "../content.ts";
 import type { Decor } from "./types.ts";
 
 type PixelArtProps = { art: string[]; palette: Record<string, string>; px?: number; className?: string; style?: CSSProperties };
@@ -76,7 +77,91 @@ const HeroTop = () => (
   </div>
 );
 
-const HeroBelowTitle = () => <PixelArt art={HEART} palette={COLORS} px={5} className="bob mx-auto mt-4" />;
+// 12-wide character sprite, built from layers so each person's looks come from the config.
+const HEAD = [
+  "............",
+  "............",
+  "...SSSSSS...",
+  "..SSSSSSSS..",
+  "..SSSSSSSS..",
+  "..SSESSESS..",
+  "..SSSSSSSS..",
+  "..SSSMMSSS..",
+  "...SSSSSS...",
+  ".....SS.....",
+];
+
+const DRESS = [
+  "...DDDDDD...",
+  "..DDDDDDDD..",
+  ".SDDDDDDDDS.",
+  ".SDDDDDDDDS.",
+  ".SddddddddS.",
+  "..DDDDDDDD..",
+  "..DDDDDDDD..",
+  ".DDDDDDDDDD.",
+  ".DDDDDDDDDD.",
+  "DDDDDDDDDDDD",
+  "DDDDDDDDDDDD",
+  "...kk..kk...",
+];
+
+const SHORT_HAIR = ["............", "...HHHHHH...", "..HHHHHHHH..", "..HHHHHHHH..", "..H......H.."];
+
+const CURLY_HAIR = [
+  "..HH.HH.HH..",
+  ".HHHHHHHHHH.",
+  "HHHHHHHHHHHH",
+  "HHHHHHHHHHHH",
+  "HHH......HHH",
+  "HH........HH",
+  "HHH......HHH",
+  "HH........HH",
+  ".HH......HH.",
+];
+
+const BEARD = ["..H......H..", "..HHH..HHH..", "...HHHHHH..."];
+const GLASSES = ["..GLLGGLLG.."];
+
+// Paints a layer's non-dot cells over the grid, starting at row `at`.
+const overlay = (grid: string[], layer: string[], at = 0) =>
+  grid.map((row, y) => {
+    const top = layer[y - at];
+    return top ? [...row].map((c, x) => (top[x] && top[x] !== "." ? top[x] : c)).join("") : row;
+  });
+
+// Adds a one-pixel black outline around every filled cell.
+const outline = (grid: string[]) => {
+  const blank = ".".repeat(grid[0].length + 2);
+  const padded = [blank, ...grid.map((row) => `.${row}.`), blank];
+  const filled = (x: number, y: number) => (padded[y]?.[x] ?? ".") !== ".";
+  return padded.map((row, y) =>
+    [...row].map((c, x) => (c === "." && (filled(x + 1, y) || filled(x - 1, y) || filled(x, y + 1) || filled(x, y - 1)) ? "k" : c)).join(""),
+  );
+};
+
+const sprite = (p: Person) => {
+  let grid = overlay([...HEAD, ...DRESS], p.hair === "short" ? SHORT_HAIR : CURLY_HAIR);
+  if (p.beard) grid = overlay(grid, BEARD, 6);
+  if (p.glasses) grid = overlay(grid, GLASSES, 5);
+  return outline(grid);
+};
+
+const spritePalette = (p: Person) => ({
+  k: "#000", S: p.skin, E: "#1d1d1d", M: "#c0504d", H: p.hairColor, G: "#1d1d1d", L: "#d6ecff", D: "#fff", d: p.accent,
+});
+
+const Player = ({ person, delay }: { person: Person; delay: string }) => (
+  <PixelArt art={sprite(person)} palette={spritePalette(person)} px={4} className="bob" style={{ animationDelay: delay }} />
+);
+
+const HeroBelowTitle = () => (
+  <div className="mt-5 flex items-end justify-center gap-3">
+    <Player person={couple[0]} delay="0s" />
+    <PixelArt art={HEART} palette={COLORS} px={4} className="bob mb-14" style={{ animationDelay: "-0.3s" }} />
+    <Player person={couple[1]} delay="-0.6s" />
+  </div>
+);
 
 // 48×48 brick tile: two offset rows of 24px bricks with mortar and highlight lines.
 const Ground = () => (

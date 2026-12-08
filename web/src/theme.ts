@@ -4,6 +4,7 @@ export const THEMES = {
   arcade: { label: "מריו", fonts: "family=Rubik:wght@400;500;700;900" },
   maple: { label: "מייפל", fonts: "family=Fredoka:wght@500;700" },
   dnd: { label: "מבוכים", fonts: "family=Frank+Ruhl+Libre:wght@400;700;900" },
+  band: { label: "להקה", fonts: "family=Secular+One&family=Rubik:wght@400;500;700" },
 } as const;
 
 export type ThemeId = keyof typeof THEMES;

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { couple, type Person } from "../content.ts";
 import type { Decor } from "./types.ts";
 
 // Deterministic pseudo-random in [0, 1), so decorations stay put between renders.
@@ -64,7 +65,74 @@ const Backdrop = () => (
   </div>
 );
 
-const HeroTop = () => <D20 className="float mx-auto mb-8 w-24 drop-shadow-[0_0_18px_rgb(226_178_79/0.45)]" />;
+const INK = "#2a1a0d";
+
+type Circle = [number, number, number];
+const CURLS_BACK: Circle[] = [[42, 22, 8], [58, 22, 8], [50, 20, 8], [36, 30, 8], [64, 30, 8], [33, 42, 7], [67, 42, 7], [35, 54, 6], [65, 54, 6]];
+const CURLS_FRONT: Circle[] = [[40, 28, 5], [46, 25, 5], [54, 25, 5], [60, 28, 5]];
+
+const Curls = ({ circles, color }: { circles: Circle[]; color: string }) => (
+  <g fill={color} stroke={INK} strokeWidth="1.2">
+    {circles.map(([cx, cy, r]) => (
+      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+    ))}
+  </g>
+);
+
+// Adventurer portrait in a gold medallion: ivory gown, cloak in the person's accent color.
+const Portrait = ({ person: p, id }: { person: Person; id: string }) => (
+  <svg viewBox="0 0 100 100" className="w-24 shrink-0 sm:w-28" aria-hidden>
+    <defs>
+      <clipPath id={`${id}-clip`}>
+        <circle cx="50" cy="50" r="44" />
+      </clipPath>
+      <radialGradient id={`${id}-bg`}>
+        <stop offset="0" stopColor="#7a2a1e" />
+        <stop offset="1" stopColor="#2a0b09" />
+      </radialGradient>
+    </defs>
+    <circle cx="50" cy="50" r="44" fill={`url(#${id}-bg)`} />
+    <g clipPath={`url(#${id}-clip)`}>
+      {p.hair === "curly" && <Curls circles={CURLS_BACK} color={p.hairColor} />}
+      <rect x="44" y="58" width="12" height="20" fill={p.skin} stroke={INK} strokeWidth="1.2" />
+      <path d="M14 100 Q16 76 50 74 Q84 76 86 100 Z" fill="#efe6d2" stroke={INK} strokeWidth="1.2" />
+      <path d="M39 75.5 Q50 88 61 75.5" fill={p.skin} stroke={INK} strokeWidth="1.2" />
+      <path d="M12 100 Q12 80 33 75 L37 100 Z M88 100 Q88 80 67 75 L63 100 Z" fill={p.accent} stroke={INK} strokeWidth="1.2" />
+      <circle cx="50" cy="86" r="2.4" fill="#e2b24f" stroke={INK} strokeWidth="0.8" />
+      <ellipse cx="50" cy="44" rx="15" ry="19" fill={p.skin} stroke={INK} strokeWidth="1.2" />
+      {p.beard && (
+        <path d="M35.5 46 Q36 66 50 67 Q64 66 64.5 46 Q62 56 56 57 Q50 54 44 57 Q38 56 35.5 46 Z" fill={p.hairColor} stroke={INK} strokeWidth="1.2" />
+      )}
+      <path d="M40 39.5 q4 -2 7 0 M53 39.5 q3 -2 7 0" stroke={INK} strokeWidth="1.2" fill="none" />
+      <ellipse cx="44" cy="44" rx="2.2" ry="1.3" fill={INK} />
+      <ellipse cx="56" cy="44" rx="2.2" ry="1.3" fill={INK} />
+      <path d="M50 45 Q48 51 51 52" stroke={INK} strokeWidth="1" fill="none" />
+      <path d="M46 55.5 Q50 57.5 54 55.5" stroke={p.beard ? "#e8c9a8" : INK} strokeWidth="1.1" fill="none" />
+      {p.glasses && (
+        <g fill="rgb(255 255 255 / 0.15)" stroke={INK} strokeWidth="1.1">
+          <circle cx="44" cy="44" r="4.6" />
+          <circle cx="56" cy="44" r="4.6" />
+          <path d="M48.6 44 h2.8" />
+        </g>
+      )}
+      {p.hair === "short" ? (
+        <path d="M35 42 Q33 22 50 22 Q67 22 65 42 Q63 32 56 31 Q50 34 44 31 Q37 32 35 42 Z" fill={p.hairColor} stroke={INK} strokeWidth="1.2" />
+      ) : (
+        <Curls circles={CURLS_FRONT} color={p.hairColor} />
+      )}
+    </g>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#c9a14a" strokeWidth="3" />
+    <circle cx="50" cy="50" r="47.5" fill="none" stroke="#c9a14a" strokeWidth="0.8" opacity="0.6" />
+  </svg>
+);
+
+const HeroTop = () => (
+  <div className="mb-8 flex items-center justify-center gap-3">
+    <Portrait person={couple[0]} id="portrait-1" />
+    <D20 className="float w-16 shrink-0 drop-shadow-[0_0_18px_rgb(226_178_79/0.45)]" />
+    <Portrait person={couple[1]} id="portrait-2" />
+  </div>
+);
 
 const Sword = ({ angle }: { angle: number }) => (
   <g transform={`translate(100 22) rotate(${angle})`}>
