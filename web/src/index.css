@@ -2,14 +2,14 @@
 
 /* Nature is the default; other themes override these tokens under [data-theme]. */
 @theme {
-  --font-display: "Bellefair", serif;
+  --font-display: "Frank Ruhl Libre", serif;
   --font-sans: "Assistant", system-ui, sans-serif;
-  --color-paper: #f6f1e7;
-  --color-ink: #2f3b30;
-  --color-muted: #6b7a6b;
-  --color-accent: #4f6b45;
-  --color-accent-soft: #e3ebdc;
-  --color-line: #d6dccd;
+  --color-paper: #fbf6ec;
+  --color-ink: #2e3a2c;
+  --color-muted: #6e7766;
+  --color-accent: #4a6b3a;
+  --color-accent-soft: #e6eedd;
+  --color-line: #ddd3bd;
 }
 
 body {
@@ -69,22 +69,76 @@ body {
 }
 
 /* ---------- Nature ---------- */
+/* Faint paper grain over a warm morning sky. */
 [data-theme="nature"] body {
   background:
-    radial-gradient(60% 40% at 85% 0%, #dfe8d6 0, transparent 70%),
-    radial-gradient(50% 35% at 0% 100%, #f1dccb 0, transparent 70%),
-    var(--color-paper);
-  background-attachment: fixed;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(#f9ead3, var(--color-paper) 32rem);
 }
 
-.sway {
-  transform-origin: var(--sway-origin, top right);
-  animation: sway 7s ease-in-out infinite alternate;
+[data-theme="nature"] .hero-kicker {
+  color: #b5352b;
+  font-weight: 600;
+  letter-spacing: 0.3em;
 }
 
-@keyframes sway {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
+[data-theme="nature"] .hero-title {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* Invitation-style double frame. */
+[data-theme="nature"] .card {
+  border-color: var(--color-line);
+  border-radius: 0.5rem;
+  background: rgb(255 253 248 / 0.85);
+  box-shadow: 0 0 0 5px rgb(255 253 248 / 0.7), 0 0 0 6px var(--color-line), 0 10px 30px -12px rgb(74 60 30 / 0.2);
+}
+
+[data-theme="nature"] .choice[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: white;
+}
+
+.stem-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stem-sway 4s ease-in-out infinite alternate;
+}
+
+@keyframes stem-sway {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+
+.glide {
+  animation: glide 3s ease-in-out infinite alternate;
+}
+
+@keyframes glide {
+  to { translate: 6px -4px; }
+}
+
+.petal {
+  animation: petal-fall 20s linear infinite;
+}
+
+@keyframes petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-30px, 28vh) rotate(90deg); }
+  50% { transform: translate(10px, 55vh) rotate(200deg); }
+  75% { transform: translate(-25px, 82vh) rotate(290deg); }
+  100% { transform: translate(5px, 110vh) rotate(380deg); }
+}
+
+.bloom {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: bloom 0.9s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+@keyframes bloom {
+  from { scale: 0; }
 }
 
 /* ---------- Pen & paper ---------- */
@@ -285,10 +339,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sway,
+  .stem-sway,
+  .glide,
+  .bloom,
   .drift,
   .bob,
   .coin-spin {
     animation: none;
+  }
+  .petal {
+    display: none;
   }
 }

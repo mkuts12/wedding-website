@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export const THEMES = {
-  nature: { label: "טבע", fonts: "family=Assistant:wght@400;600&family=Bellefair" },
+  nature: { label: "טבע", fonts: "family=Assistant:wght@400;600&family=Frank+Ruhl+Libre:wght@500;700" },
   paper: { label: "עט ונייר", fonts: "family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@400;600" },
   arcade: { label: "משחק", fonts: "family=Rubik:wght@400;500;700;900" },
 } as const;
